@@ -1,18 +1,13 @@
 import express, { Router } from "express";
-import { getAllCinema } from "../controller/cinema.controller";
+import validatorMiddleware from "../middlewares/validator.middleware.js";
 import {
-  deleteUsersController,
-  getAllUsersController,
-  getUsersController,
-  registerController,
-  updateUsersController,
-} from "../controller/user.controller";
-import validatorMiddleware from "../middlewares/validator.middleware";
-import UserZod from "../interfaces/validators/users.zod";
-import { login, register } from "../controller/auth.controller";
+  UserLoginZod,
+  UserRegisterZod,
+} from "../interfaces/validators/users.zod.js";
+import { login, register } from "../controller/auth.controller.js";
 
 let router: Router = express.Router();
-router.post("/register", validatorMiddleware(UserZod), register);
-router.post("/login", validatorMiddleware(UserZod), login);
+router.post("/register", validatorMiddleware(UserRegisterZod), register);
+router.post("/login", validatorMiddleware(UserLoginZod), login);
 
 export default router;

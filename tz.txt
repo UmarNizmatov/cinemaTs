@@ -1,0 +1,153 @@
+🎬 Cinema API — Texnik Topshiriq
+🔹 1. Loyiha haqida
+Nomi: Cinema API
+ Maqsad: Kinoteatr tizimi uchun backend yaratish (filmlar, seanslar, bron qilish)
+Texnologiyalar:
+Backend: TypeScript + Express
+Database: PostgreSQL
+ORM (ixtiyoriy): Prisma yoki Sequelize
+Auth: JWT
+
+🔹 2. Asosiy funksiyalar
+🎥 Filmlar
+Film qo‘shish
+Filmni tahrirlash
+Filmni o‘chirish
+Barcha filmlarni olish
+Bitta filmni olish
+
+🏢 Zallar (Halls)
+Zal qo‘shish
+O‘rindiqlar soni
+Zal turi (2D, 3D, IMAX)
+
+🕒 Seanslar (Sessions)
+Film + Zal + vaqt
+Narx
+Bo‘sh joylar
+
+🎟 Bron qilish (Booking)
+User joy bron qiladi
+Bir seat bir sessionda bron qilinadi
+
+👤 User
+Register
+Login
+JWT auth
+
+🔹 3. Database sxema (PostgreSQL)
+📌 users
+id (uuid) PK
+name
+email (unique)
+password
+created_at
+
+📌 movies
+id (uuid) PK
+title
+description
+duration (minutes)
+release_date
+created_at
+
+📌 halls
+id (uuid) PK
+name
+total_seats
+type (2D, 3D, IMAX)
+
+📌 sessions
+id (uuid) PK
+movie_id FK
+hall_id FK
+start_time
+price
+
+📌 bookings
+id (uuid) PK
+user_id FK
+session_id FK
+seat_number
+created_at
+👉 UNIQUE constraint:
+(session_id, seat_number)
+
+🔹 4. API Endpointlar
+🔐 Auth
+Register
+POST /auth/register
+Body:
+{
+ "name": "Ali",
+ "email": "ali@mail.com",
+ "password": "123456"
+}
+
+Login
+POST /auth/login
+Response:
+{
+ "accessToken": "JWT_TOKEN"
+}
+
+🎬 Movies
+Create
+POST /movies
+Get all
+GET /movies
+Get one
+GET /movies/:id
+Update
+PUT /movies/:id
+Delete
+DELETE /movies/:id
+
+🏢 Halls
+POST /halls
+GET /halls
+
+🕒 Sessions
+POST /sessions
+GET /sessions
+GET /sessions/:id
+👉 Query:
+GET /sessions?movie_id=xxx&date=2026-04-08
+
+🎟 Bookings
+Create booking
+POST /bookings
+Body:
+{
+ "session_id": "uuid",
+ "seat_number": 12
+}
+
+User bookings
+GET /bookings/my
+
+🔹 5. Business Logic (MUHIM)
+❗ Booking rules:
+Session vaqti o‘tgan bo‘lsa → error
+User login bo‘lishi shart
+
+❗ Session rules:
+Bir zalda bir vaqtda 2 ta session bo‘lmasin
+
+❗ Movie rules:
+duration > 0 bo‘lishi kerak
+
+
+🔹 7. Qo‘shimcha talablar
+✅ Middleware:
+Auth middleware (JWT)
+Error handler
+
+✅ Validation:
+DTO validation (class-validator yoki zod)
+
+✅ Logging:
+request log
+
+✅ Swagger (optional, lekin zo‘r bo‘ladi)
+

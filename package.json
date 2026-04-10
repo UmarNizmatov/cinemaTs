@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch server.ts",
     "build": "tsc",
-    "start": "tsc && node dist/server.js"
+    "start": "tsc && node dist/server.js",
+    "verify": "tsc && node dist/tests/verify-routes.js"
   },
   "keywords": [],
   "author": "",
@@ -22,8 +23,6 @@
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.20.0",
-    "ts-node": "^10.9.2",
-    "ts-node-dev": "^2.0.0",
     "typescript": "^5.4.5",
     "zod": "^4.3.6"
   },

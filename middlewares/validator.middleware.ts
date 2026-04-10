@@ -1,21 +1,20 @@
 // User.parse(req.body);
 
 import { NextFunction, Response, Request } from "express";
-import { z } from "zod";
+import { ZodError, z } from "zod";
+
 let validatorMiddleware = (schema: z.ZodType) => {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
-      schema.parse(req.body);
-      console.log("Zod typedan muvaffaqiyatli o'tdi");
+      req.body = schema.parse(req.body);
       next();
     } catch (error) {
-      let errorTexts = JSON.parse(error).reduce(
-        (ak, val) => val.message + "  \n" + ak,
-        "",
-      );
-      //   console.log(errorTexts);
+      if (error instanceof ZodError) {
+        const errorTexts = error.issues.map((issue) => issue.message).join("; ");
+        return next(new Error("ZodError: " + errorTexts));
+      }
 
-      next(new Error("ZodError: " + errorTexts));
+      next(error);
     }
   };
 };

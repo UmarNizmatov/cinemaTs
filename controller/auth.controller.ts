@@ -1,21 +1,20 @@
 import { NextFunction, Response, Request } from "express";
-import { pool } from "../config/db";
-import User from "../interfaces/validators/users.zod";
-import userService from "../services/user.service";
-import passwordWork from "../utilities/bcrypt";
+import userService from "../services/user.service.js";
+import passwordWork from "../utilities/bcrypt.js";
 import jwt from "jsonwebtoken";
+
 let register = async (
-  req: Request<{}, {}, Pick<UserCreateDTO, "email" | "password">>,
+  req: Request<{}, {}, UserCreateDTO>,
   res: Response,
   next: NextFunction,
 ) => {
   try {
-    let body = req.body;
-    let hashpass = passwordWork.hash(body.password);
-    let user = await userService.addUsers("users", body.email, hashpass);
+    const body = req.body;
+    const hashpass = passwordWork.hash(body.password);
+    const user = await userService.addUsers(body.name, body.email, hashpass);
     res.json({
       status: "Succes",
-      users: user,
+      user,
     });
   } catch (error) {
     next(error);
@@ -28,19 +27,18 @@ let login = async (
   next: NextFunction,
 ) => {
   try {
-    let body = req.body;
+    const body = req.body;
 
-    let user = await userService.findByEmail(body.email);
+    const user = await userService.findByEmail(body.email);
     if (!user) throw new Error("User is not found");
-    let hashpass = passwordWork.compare(user.password, body.password);
+    const hashpass = passwordWork.compare(user.password, body.password);
     if (!hashpass) throw new Error("passowrd or email is wrong");
 
-    let token = jwt.sign({ id: user.id }, "Secret key fro jwt", {
-      expiresIn: 15 * 60,
-    });
+    const tokenSecret = process.env.JWT_SECRET || "Secret key fro jwt";
+    const token = jwt.sign({ id: user.id }, tokenSecret, { expiresIn: "15m" });
     res.json({
       status: "Succes",
-      token: token,
+      accessToken: token,
     });
   } catch (error) {
     next(error);

@@ -1,8 +1,18 @@
-import { pool as pg } from "./config/db";
-import app from "./app";
+import { initializeDatabase } from "./config/db.js";
+import app from "./app.js";
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, async () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-  await pg.connect();
-});
+
+const startServer = async () => {
+  try {
+    await initializeDatabase();
+    app.listen(PORT, () => {
+      console.log(`Server running at http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server", error);
+    process.exit(1);
+  }
+};
+
+void startServer();

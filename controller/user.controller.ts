@@ -1,7 +1,5 @@
 import { NextFunction, Response, Request } from "express";
-import { pool } from "../config/db";
-import User from "../interfaces/validators/users.zod";
-import userService from "../services/user.service";
+import userService from "../services/user.service.js";
 
 let registerController = async (
   req: Request<{}, {}, UserCreateDTO>,
@@ -13,7 +11,7 @@ let registerController = async (
     let user = await userService.addUsers(body.name, body.email, body.password);
     res.json({
       status: "Succes",
-      users: user,
+      user,
     });
   } catch (error) {
     next(error);
@@ -42,9 +40,10 @@ let getUsersController = async (
 ) => {
   try {
     let user = await userService.getUser(req.params.id);
+    if (!user) throw new Error("User not found");
     res.json({
       status: "Succes",
-      users: user,
+      user,
     });
   } catch (error) {
     next(error);
@@ -52,20 +51,16 @@ let getUsersController = async (
 };
 
 let updateUsersController = async (
-  req: Request<{ id: string }, {}, Pick<UserCreateDTO, "name" | "email">>,
+  req: Request<{ id: string }, {}, Partial<Pick<UserCreateDTO, "name" | "email">>>,
   res: Response,
   next: NextFunction,
 ) => {
   let body = req.body;
   try {
-    let user = await userService.updateUser(
-      body.name,
-      body.email,
-      req.params.id,
-    );
+    let user = await userService.updateUser(body, req.params.id);
     res.json({
       status: "Succes",
-      users: user,
+      user,
     });
   } catch (error) {
     next(error);
@@ -77,12 +72,12 @@ let deleteUsersController = async (
   res: Response,
   next: NextFunction,
 ) => {
-  let body = req.body;
   try {
     let user = await userService.deleteUser(req.params.id);
+    if (!user) throw new Error("User not found");
     res.json({
       status: "Succes",
-      users: user,
+      user,
     });
   } catch (error) {
     next(error);

@@ -6,9 +6,5 @@
     "esModuleInterop": true,
     "outDir": "dist",
     "rootDir": "./"
-  },
-  "ts-node": {
-    "esm": true,
-    "experimentalSpecifiers": true
   }
 }
